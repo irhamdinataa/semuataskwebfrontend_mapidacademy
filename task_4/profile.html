@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kritik & Saran</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      margin: 0;
+      padding: 40px;
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      color: white;
+      margin-bottom: 30px;
+      font-size: 2rem;
+    }
+
+    .form-container {
+      background: white;
+      padding: 20px 25px;
+      border-radius: 15px;
+      max-width: 500px;
+      margin: auto;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      animation: fadeIn 0.7s ease-in-out;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin: 12px 0 6px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      outline: none;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #4facfe;
+      box-shadow: 0 0 6px rgba(79, 172, 254, 0.6);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    button {
+      margin-top: 15px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #43e97b, #38f9d7);
+      color: white;
+      transition: transform 0.2s ease, opacity 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 30px;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      animation: fadeInUp 0.8s ease-in-out;
+    }
+
+    th, td {
+      padding: 14px 18px;
+      text-align: left;
+    }
+
+    th {
+      background: #4facfe;
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background: #f8f9fa;
+    }
+
+    tr:hover {
+      background: #eaf6ff;
+      transition: 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Kritik & Saran</h1>
+
+  <div class="form-container">
+    <label for="nama">Nama</label>
+    <input id="nama" name="nama" type="text" placeholder="Masukkan nama anda" />
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" placeholder="Masukkan email anda" />
+
+    <label for="kritik">Kritik dan Saran</label>
+    <textarea id="kritik" name="kritik" placeholder="Masukkan kritik dan saran..."></textarea>
+
+    <button onclick="onSubmit()">Kirim</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nama</th>
+        <th>Email</th>
+        <th>Kritik & Saran</th>
+      </tr>
+    </thead>
+    <tbody id="table-body"></tbody>
+  </table>
+
+  <script>
+    function onSubmit() {
+      const name = document.getElementById("nama").value
+      const email = document.getElementById("email").value
+      const kritik_saran = document.getElementById("kritik").value
+
+      if (name.length > 0 && email.length > 0 && kritik_saran.length > 0) {
+        postSaran(name, email, kritik_saran)
+        document.getElementById("nama").value = ''
+        document.getElementById("email").value = ''
+        document.getElementById("kritik").value = ''
+      } else {
+        alert("Data jangan kosong!")
+      }
+    }
+
+    function postSaran(name, email, kritik_saran) {
+      fetch("https://68d145bfe6c0cbeb39a42f21.mockapi.io/api/v1/v1", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, kritik_saran })
+      })
+      .then(response => response.json())
+      .then(() => { getData() })
+      .catch(error => console.log(error))
+    }
+
+    function getData() {
+      const tableBody = document.getElementById("table-body")
+      tableBody.innerHTML = ''
+      fetch("https://68d145bfe6c0cbeb39a42f21.mockapi.io/api/v1/v1", {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+      })
+      .then(response => response.json())
+      .then((data) =>
+        data.forEach(item => {
+          const row = document.createElement("tr")
+          row.innerHTML = `
+            <td>${item.name}</td>
+            <td>${item.email}</td>
+            <td>${item.kritik_saran}</td>
+          `
+          tableBody.appendChild(row)
+        })
+      )
+      .catch(error => console.log(error))
+    }
+
+    getData()
+  </script>
+</body>
+</html>
