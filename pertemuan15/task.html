@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Warmup</title>
+    <script src="https://unpkg.com/maplibre-gl@^5.7.3/dist/maplibre-gl.js"></script>
+    <link
+      href="https://unpkg.com/maplibre-gl@^5.7.3/dist/maplibre-gl.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body>
+    <div id="map" class="w-full h-screen"></div>
+    <script>
+      const MAP_SERVICE_KEY = "68da7e7d06823ed3f510cc48";
+      const DEFAULT_THEME = "street-new-generation";
+
+      const map = new maplibregl.Map({
+        style: `https://basemap.mapid.io/styles/${DEFAULT_THEME}/style.json?key=${MAP_SERVICE_KEY}`,
+        center: [106.8271607034024, -6.17537418011058],
+        zoom: 12,
+        container: "map",
+        canvasContextAttributes: { antialias: true },
+        attributionControl: true,
+      });
+
+      map.on("load", async function () {
+        const geojsonUrl =
+          "https://geoserver.mapid.io/layers_new/get_layer?api_key=386ea08700ee4862ba94c2ff935b9464&layer_id=68e7cdf615bc555e28842e0b&project_id=68e7cdcf15bc555e28842df1";
+
+        const response = await fetch(geojsonUrl);
+        const data = await response.json();
+
+        data.features = data.features.map((feature) => {
+          const color = feature.properties?.Color;
+          feature.properties.Color =
+            color && color.trim() !== "" ? color : "#00ff00";
+          return feature;
+        });
+
+        map.addSource("polygon", {
+          type: "geojson",
+          data: data,
+        });
+
+        map.addLayer(
+          {
+            id: "polygon-layer",
+            type: "circle",
+            source: "polygon",
+            paint: {
+              "circle-color": ["get", "Color"],
+              "circle-opacity": 0.7,
+              "circle-radius": 6,
+            },
+          },
+          "place_other"
+        );
+      });
+    </script>
+  </body>
+</html>
